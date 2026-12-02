@@ -1,0 +1,74 @@
+name: macOS DMG
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '**'
+      - '.github/workflows/macos-dmg.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          brew update
+          brew install cmake ninja pkg-config sdl2 dylibbundler
+
+      - name: Verify project source
+        run: |
+          if [ ! -f CMakeLists.txt ]; then
+            echo "::error::The repository has no CMakeLists.txt yet. Upload the actual THE LOST CITY source project first."
+            exit 1
+          fi
+
+      - name: Configure
+        run: |
+          cmake -S . -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_OSX_DEPLOYMENT_TARGET=12.0
+
+      - name: Build game
+        run: cmake --build build --config Release --target TheLostCity
+
+      - name: Create app bundle and DMG
+        run: |
+          set -euo pipefail
+          EXE="$(find build -type f -name TheLostCity -perm -111 | head -n 1)"
+          if [ -z "$EXE" ]; then
+            echo "::error::Build completed but TheLostCity executable was not found."
+            exit 1
+          fi
+
+          APP="$PWD/TheLostCity.app"
+          mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$APP/Contents/Frameworks"
+          cp "$EXE" "$APP/Contents/MacOS/TheLostCity"
+          cp macOS/Info.plist "$APP/Contents/Info.plist"
+
+          if [ -d Assets ]; then
+            cp -R Assets "$APP/Contents/Resources/"
+          fi
+
+          # Bundle non-system dynamic libraries (including Homebrew SDL2).
+          dylibbundler -od -b -x "$APP/Contents/MacOS/TheLostCity" \
+            -d "$APP/Contents/Frameworks" -p @executable_path/../Frameworks
+
+          mkdir -p dist
+          hdiutil create -volname "THE LOST CITY" \
+            -srcfolder "$APP" -ov -format UDZO \
+            "dist/TheLostCity-95.5.6-macOS.dmg"
+
+      - name: Upload DMG
+        uses: actions/upload-artifact@v4
+        with:
+          name: TheLostCity-95.5.6-macOS-DMG
+          path: dist/TheLostCity-95.5.6-macOS.dmg
+          if-no-files-found: error
