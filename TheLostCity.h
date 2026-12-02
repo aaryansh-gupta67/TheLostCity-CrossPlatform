@@ -1,4 +1,3 @@
-﻿
 #pragma once
 
 struct LTC_GameState
