@@ -1,0 +1,31 @@
+#include <windows.h>
+#include "resources.h"
+
+IDI_APP_ICON ICON "TheLostCity.ico"
+
+VS_VERSION_INFO VERSIONINFO
+FILEVERSION 1, 0, 0, 0
+PRODUCTVERSION 1, 0, 0, 0
+FILEFLAGSMASK 0x3fL
+FILEFLAGS 0
+FILEOS 0x40004L
+FILETYPE 0x1L
+FILESUBTYPE 0
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "040904B0"
+    BEGIN
+      VALUE "CompanyName", "BTVG95 Inc.\0"
+      VALUE "FileDescription", "The Lost City\0"
+      VALUE "InternalName", "TheLostCity\0"
+      VALUE "OriginalFilename", "TheLostCity.exe\0"
+      VALUE "ProductName", "The Lost City\0"
+      VALUE "ProductVersion", "1.0.0\0"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x0409, 1200
+  END
+END
